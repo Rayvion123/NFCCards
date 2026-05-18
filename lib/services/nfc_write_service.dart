@@ -26,20 +26,12 @@ class NfcWriteService {
         return;
       }
 
-      if (Platform.isAndroid) {
-        _handleAndroid(
-          context: context,
-          bottomSheet: androidBottomSheet,
-          onSuccess: onSuccess,
-          onError: onError,
-        );
-      } else {
-        await _writeOniOS(
-          url: url,
-          onSuccess: onSuccess,
-          onError: onError,
-        );
-      }
+      _handleAndroid(
+        context: context,
+        bottomSheet: androidBottomSheet,
+        onSuccess: onSuccess,
+        onError: onError,
+      );
     } catch (e) {
       onError(e.toString());
     }
@@ -72,11 +64,20 @@ class NfcWriteService {
   }
 
   /// IOS
-  static Future<void> _writeOniOS({
+  static Future<void> writeOniOS({
     required String url,
     required VoidCallback onSuccess,
     required Function(String error) onError,
   }) async {
+    _stopSessionSafely();
+
+    final NfcAvailability isAvailable = await NfcManager.instance
+        .checkAvailability();
+    if (NfcAvailability.enabled != isAvailable) {
+      onError('NFC not available on this device');
+      return;
+    }
+
     await NfcManager.instance.startSession(
       pollingOptions: {NfcPollingOption.iso14443},
       onDiscovered: (tag) async {
@@ -100,8 +101,6 @@ class NfcWriteService {
       },
     );
   }
-
-
 
   /// SAFE SESSION STOP
   static Future<void> _stopSessionSafely() async {

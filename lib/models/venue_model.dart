@@ -17,6 +17,10 @@ class VenueModel {
   final DateTime? updatedAt;
   final String? venueName;
   final String? website;
+  final bool? showFb;
+  final bool? showInsta;
+  final bool? showTikTok;
+
 
   VenueModel({
     this.id,
@@ -35,6 +39,9 @@ class VenueModel {
     this.updatedAt,
     this.venueName,
     this.website,
+    this.showFb,
+    this.showInsta,
+    this.showTikTok,
   });
 
   /// 🔹 From Firestore
@@ -60,27 +67,10 @@ class VenueModel {
       updatedAt: (data?['updatedAt'] as Timestamp?)?.toDate(),
       venueName: data?['venueName'],
       website: data?['website'],
-    );
-  }
+      showFb: data?['showFb'],
+      showInsta: data?['showInsta'],
+      showTikTok: data?['showTikTok'],
 
-  /// 🔹 To Firestore
-  Map<String, dynamic> toJson() {
-    return {
-      'address': address,
-      'createdAt': createdAt,
-      'dateTime': dateTime,
-      'email': email,
-      'fbLink': fbLink,
-      'imageUrl': imageUrl,
-      'instaLink': instaLink,
-      'mapLink': mapLink,
-      'mobile': mobile,
-      'programName': programName,
-      'stallLink': stallLink,
-      'tiktokLink': tiktokLink,
-      'updatedAt': updatedAt,
-      'venueName': venueName,
-      'website': website,
-    };
+    );
   }
 }

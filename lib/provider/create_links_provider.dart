@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:digital_business_card/provider/base_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_cropper/image_cropper.dart';
 
 import '../app_config.dart';
@@ -19,8 +20,9 @@ import '../widgets/custom_bottom_sheet.dart';
 import '../widgets/image_view.dart';
 
 class CreateLinksProvider extends BaseProvider {
-  // Toggle States
+  String? docId;
 
+  // Toggle States
   bool _isWebOn = true;
   bool _isEmailOn = true;
   bool _isLinkedInOn = true;
@@ -71,11 +73,11 @@ class CreateLinksProvider extends BaseProvider {
     customNotify();
   }
 
-  File? _image;
+  dynamic _image;
 
-  File? get image => _image;
+  dynamic get image => _image;
 
-  set image(File? value) {
+  set image(dynamic value) {
     _image = value;
     customNotify();
   }
@@ -103,41 +105,52 @@ class CreateLinksProvider extends BaseProvider {
     String? github,
     String? twitter,
   }) async {
-
     if (image == null) {
       ToastHelper.showErrorMessage('Please select a photo');
       return;
     }
     setState(ViewState.busy);
 
-
-
     try {
-      final imageUrl = await ImagePickerService.uploadImage(image!);
+      final imageUrl = image is File
+          ? await ImagePickerService.uploadImage(image!)
+          : image;
 
-      final docRef = await FirestoreService.addData(
-        collection: ApiConstants.digitalCollection,
-        data: {
-          'imageUrl': imageUrl,
-          'name': name,
-          'job': job,
-          'address': address,
-          'contact': contact,
-          'website': website,
-          'email': email,
-          'linkedIn': linkedIn,
-          'github': github,
-          'twitter': twitter,
-          'isContactOn': isContactOn,
-          'isWebOn': isWebOn,
-          'isEmailOn': isEmailOn,
-          'isLinkedInOn': isLinkedInOn,
-          'isGitHubOn': isGitHubOn,
-          'isTwitterOn': isTwitterOn,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-      );
+      var request = {
+        'imageUrl': imageUrl,
+        'name': name,
+        'job': job,
+        'address': address,
+        'contact': contact,
+        'website': website,
+        'email': email,
+        'linkedIn': linkedIn,
+        'github': github,
+        'twitter': twitter,
+        'isContactOn': isContactOn,
+        'isWebOn': isWebOn,
+        'isEmailOn': isEmailOn,
+        'isLinkedInOn': isLinkedInOn,
+        'isGitHubOn': isGitHubOn,
+        'isTwitterOn': isTwitterOn,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      DocumentReference<Map<String, dynamic>>? docRef;
+
+      if (docId == null) {
+        docRef = await FirestoreService.addData(
+          collection: ApiConstants.digitalCollection,
+          data: request,
+        );
+      } else {
+        await FirestoreService.updateData(
+          collection: ApiConstants.digitalCollection,
+          docId: docId!,
+          data: request,
+        );
+      }
 
       CustomBottomSheet.show(
         context: context,
@@ -155,13 +168,18 @@ class CreateLinksProvider extends BaseProvider {
             ),
           ),
 
-          okayButtonText: 'write_tag'.tr(),
+          okayButtonText: docId == null ? 'write_tag'.tr() : 'Done',
           okayButtonClick: () async {
-            await CommonFunction.writeUrl(
-              context: context,
-              url:
-                  '${AppConfig.webAppUrl}${ApiConstants.digitalCollection}?id=${docRef.id}',
-            );
+            if (docId == null) {
+              await CommonFunction.writeUrl(
+                context: context,
+                url:
+                    '${AppConfig.webAppUrl}${ApiConstants.digitalCollection}?id=${docRef?.id}',
+              );
+            } else {
+              context.pop();
+              context.pop();
+            }
           },
           okayTextColor: ColorConstants.colorFFFFFF,
           okayButtonColor: Theme.of(context).primaryColor,

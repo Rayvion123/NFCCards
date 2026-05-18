@@ -12,6 +12,10 @@ class PetModel {
   final String vaccineInfo;
   final String vetAddress;
   final String vetName;
+  final bool showEmail;
+  final bool showVetName;
+  final bool showVetAddress;
+  final bool showVaccineInfo;
 
   PetModel({
     required this.id,
@@ -25,13 +29,14 @@ class PetModel {
     required this.vaccineInfo,
     required this.vetAddress,
     required this.vetName,
+    required this.showEmail,
+    required this.showVetName,
+    required this.showVetAddress,
+    required this.showVaccineInfo,
   });
 
   /// Convert Firestore document → Model
-  factory PetModel.fromFirestore(
-      Map<String, dynamic> data,
-      String documentId,
-      ) {
+  factory PetModel.fromFirestore(Map<String, dynamic> data, String documentId) {
     return PetModel(
       id: documentId,
       contactNumber: data['contactNumber'] ?? '',
@@ -44,22 +49,10 @@ class PetModel {
       vaccineInfo: data['vaccineInfo'] ?? '',
       vetAddress: data['vetAddress'] ?? '',
       vetName: data['vetName'] ?? '',
+      showEmail: data['showEmail'] ?? true,
+      showVetName: data['showVetName'] ?? true,
+      showVetAddress: data['showVetAddress'] ?? true,
+      showVaccineInfo: data['showVaccineInfo'] ?? true,
     );
-  }
-
-  /// Convert Model → Firestore
-  Map<String, dynamic> toMap() {
-    return {
-      'contactNumber': contactNumber,
-      'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
-      'email': email,
-      'imageUrl': imageUrl,
-      'ownerName': ownerName,
-      'petName': petName,
-      'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
-      'vaccineInfo': vaccineInfo,
-      'vetAddress': vetAddress,
-      'vetName': vetName,
-    };
   }
 }

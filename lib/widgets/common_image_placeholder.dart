@@ -1,9 +1,10 @@
 import 'dart:io';
+import 'package:digital_business_card/widgets/image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class CommonImagePlaceholder extends StatelessWidget {
-  final File? image;
+  final dynamic image;
   final double size;
   final double borderRadius;
   final VoidCallback? onTap;
@@ -31,12 +32,19 @@ class CommonImagePlaceholder extends StatelessWidget {
         child: image != null
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(borderRadius),
-                child: Image.file(
-                  image!,
-                  fit: BoxFit.cover,
-                  width: size,
-                  height: size,
-                ),
+                child: image is File
+                    ? Image.file(
+                        image!,
+                        fit: BoxFit.cover,
+                        width: size,
+                        height: size,
+                      )
+                    : ImageView(
+                        path: image,
+                        fit: BoxFit.cover,
+                        width: size,
+                        height: size,
+                      ),
               )
             : Center(
                 child: Text(

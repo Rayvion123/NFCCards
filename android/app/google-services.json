@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "225799082304",
+    "project_id": "nfc-project-5d6d1",
+    "storage_bucket": "nfc-project-5d6d1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:225799082304:android:df4daf51632230a9176aa5",
+        "android_client_info": {
+          "package_name": "com.app.rayvionNFC"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABzRcNxH_nm2ydJ7Qv7SuB5UfNnT0INa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:225799082304:android:35afc00e361618fc176aa5",
+        "android_client_info": {
+          "package_name": "com.example.digital_business_card"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABzRcNxH_nm2ydJ7Qv7SuB5UfNnT0INa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

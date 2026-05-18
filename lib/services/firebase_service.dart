@@ -6,6 +6,15 @@ class FirestoreService {
 
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  static Future<void> incrementView(String collection, String? docId) async {
+    if (docId == null || docId.isEmpty) {
+      return;
+    }
+    await _db.collection(collection).doc(docId).update({
+      'views': FieldValue.increment(1),
+    });
+  }
+
   /// CREATE / SET (with auto doc id)
   static Future<DocumentReference<Map<String, dynamic>>> addData({
     required String collection,
@@ -79,7 +88,10 @@ class FirestoreService {
   static Stream<QuerySnapshot<Map<String, dynamic>>> listenCollection({
     required String collection,
   }) {
-    return _db.collection(collection).snapshots();
+    return _db
+        .collection(collection)
+        .orderBy('createdAt', descending: true)
+        .snapshots();
   }
 
   /// QUERY
@@ -92,5 +104,13 @@ class FirestoreService {
         .collection(collection)
         .where(field, isEqualTo: isEqualTo)
         .get();
+  }
+
+  static Future<void> deleteDocument({required String collection, required String docId}) async {
+    try {
+      await _db.collection(collection).doc(docId).delete();
+    } catch (e) {
+      rethrow;
+    }
   }
 }

@@ -5,6 +5,7 @@ import 'package:digital_business_card/provider/base_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_cropper/image_cropper.dart';
 
 import '../app_config.dart';
@@ -21,6 +22,35 @@ import '../widgets/custom_bottom_sheet.dart' show CustomBottomSheet;
 import '../widgets/image_view.dart';
 
 class CreateEventFlyerProvider extends BaseProvider {
+  bool _showFb = true;
+
+  bool get showFb => _showFb;
+
+  set showFb(bool value) {
+    _showFb = value;
+    customNotify();
+  }
+
+  bool _showInsta = true;
+
+  bool get showInsta => _showInsta;
+
+  set showInsta(bool value) {
+    _showInsta = value;
+    customNotify();
+  }
+
+  bool _showTikTok = true;
+
+  bool get showTikTok => _showTikTok;
+
+  set showTikTok(bool value) {
+    _showTikTok = value;
+    customNotify();
+  }
+
+  String? docId;
+
   DateTime? _selectedDate;
 
   DateTime? get selectedDate => _selectedDate;
@@ -39,11 +69,11 @@ class CreateEventFlyerProvider extends BaseProvider {
     customNotify();
   }
 
-  File? _image;
+  dynamic _image;
 
-  File? get image => _image;
+  dynamic get image => _image;
 
-  set image(File? value) {
+  set image(dynamic value) {
     _image = value;
     customNotify();
   }
@@ -70,32 +100,49 @@ class CreateEventFlyerProvider extends BaseProvider {
     setState(ViewState.busy);
 
     try {
-      final imageUrl = await ImagePickerService.uploadImage(image!);
+      final imageUrl = image is File
+          ? await ImagePickerService.uploadImage(image!)
+          : image;
 
-      final docRef = await FirestoreService.addData(
-        collection: ApiConstants.eventCollection,
-        data: {
-          'imageUrl': imageUrl,
-          'eventName': eventName,
-          'about': about,
-          'highlights': highlights,
-          'venueName': venueName,
-          'address': address,
-          'mobile': mobile,
-          'email': email,
-          'website': website,
-          'ticketLink': ticketLink,
-          'fbLink': fbLink,
-          'instaLink': instaLink,
-          'dateTime': CommonFunction.combineDateAndTime(
-            selectedDate,
-            selectedTime,
-          ),
-          'tiktokLink': tiktokLink,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-      );
+      var request = {
+        'imageUrl': imageUrl,
+        'eventName': eventName,
+        'about': about,
+        'highlights': highlights,
+        'venueName': venueName,
+        'address': address,
+        'mobile': mobile,
+        'email': email,
+        'website': website,
+        'ticketLink': ticketLink,
+        'fbLink': fbLink,
+        'instaLink': instaLink,
+        'showFb': _showFb,
+        'showInsta': _showInsta,
+        'showTikTok': _showTikTok,
+        'dateTime': CommonFunction.combineDateAndTime(
+          selectedDate,
+          selectedTime,
+        ),
+        'tiktokLink': tiktokLink,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      DocumentReference<Map<String, dynamic>>? docRef;
+
+      if (docId == null) {
+        docRef = await FirestoreService.addData(
+          collection: ApiConstants.eventCollection,
+          data: request,
+        );
+      } else {
+        await FirestoreService.updateData(
+          collection: ApiConstants.eventCollection,
+          docId: docId!,
+          data: request,
+        );
+      }
 
       CustomBottomSheet.show(
         context: context,
@@ -113,13 +160,19 @@ class CreateEventFlyerProvider extends BaseProvider {
             ),
           ),
 
-          okayButtonText: 'write_tag'.tr(),
+          okayButtonText: docId == null ? 'write_tag'.tr() : 'Done',
+
           okayButtonClick: () async {
-            await CommonFunction.writeUrl(
-              context: context,
-              url:
-                  '${AppConfig.webAppUrl}${ApiConstants.eventCollection}?id=${docRef.id}',
-            );
+            if (docId == null) {
+              await CommonFunction.writeUrl(
+                context: context,
+                url:
+                    '${AppConfig.webAppUrl}${ApiConstants.eventCollection}?id=${docRef?.id}',
+              );
+            } else {
+              context.pop();
+              context.pop();
+            }
           },
           okayTextColor: ColorConstants.colorFFFFFF,
           okayButtonColor: Theme.of(context).primaryColor,
